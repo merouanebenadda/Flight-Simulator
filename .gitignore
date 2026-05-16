@@ -1,0 +1,49 @@
+# Build artifacts
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.cmake
+
+# Compiled objects and libraries
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+*.lib
+*.exp
+
+# Dependency files
+*.d
+
+# Executables
+project
+project.exe
+*.out
+*.run
+
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Per-user GUI state
+imgui.ini
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Optional: Ignore generated shader compilation cache
+*.spv
