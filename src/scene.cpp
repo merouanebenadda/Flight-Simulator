@@ -81,6 +81,9 @@ void scene_structure::initialize()
 	faces[5] = faces[5].mirror_vertical();
 	skybox.texture.initialize_cubemap_on_gpu(faces[0], faces[1], faces[2], faces[3], faces[4], faces[5]);
 
+	// Initialize sky manager
+	sky_manager.initialize();
+
 
 	// Initialize terrain
 	terrain_data.N = 2000;
@@ -104,6 +107,8 @@ void scene_structure::initialize()
 
 	// Scale the plane mesh
 	plane.drawable.model.set_scaling(0.5f);
+
+	camera_control.look_at(camera_control.camera_model.position(), plane.position, {0,0,1});
 
 	std::cout << "End function scene_structure::initialize()" << std::endl;
 }
@@ -136,6 +141,7 @@ void scene_structure::display_frame()
 	// Must be called before drawing the other shapes and without writing in the Depth Buffer
 	glDepthMask(GL_FALSE); // Enable depth writing for opaque objects
 	draw(skybox, environment);
+	sky_manager.draw(environment);
 	glDepthMask(GL_TRUE); // Disable depth writing for transparent objects
 	
 	draw(terrain_drawable, environment);
@@ -179,23 +185,43 @@ void scene_structure::idle_frame()
 	// Update plane position
 	plane.update(inputs.time_interval, UpdateContext{ camera_control.camera_model.position(), &inputs });
 
+	// Update sky manager 
+	sky_manager.update(inputs.time_interval, camera_control.camera_model.position());
+
 	float distance_behind = 8.0f;
     float height_above = 3.0f;
 
-    vec3 camera_position =
-        plane.position
-        - distance_behind * plane.forward
-        + height_above * plane.up;
+	// Update camera
 
-    vec3 target = plane.position + 2.0f * plane.forward;
-    // vec3 up = plane.up;
-	vec3 up = {0,0,1};
+	// Fixed camera position relative to the plane (third-person view)
+	// (replaced by movable/orbit camera: update only the orbit center so
+	//  mouse dragging rotates around the plane without resetting the camera)
 
-    camera_control.look_at(camera_position, target, up);
+	// Third person with movable camera: update the camera orbit center smoothly
+	{
+		vec3 desired_center = plane.position + 2.0f * plane.forward; // focus slightly ahead of the plane
+		float smoothing = 0.1f; // 0 = instant, 1 = no change; tweak between 0.05-0.2
+
+		// Smoothly interpolate the orbit center to avoid abrupt jumps
+		camera_control.camera_model.center_of_rotation =
+			(1.0f - smoothing) * camera_control.camera_model.center_of_rotation
+			+ smoothing * desired_center;
+
+		// Keep existing distance and orientation intact (do not call look_at each frame)
+	}
 
 	// Log plane position in console and clear previous line
 	// Use an ANSI clear-line sequence then carriage return, print without newline and flush
 	std::cout << "\x1b[2K\rPlane position: " << plane.position << std::flush;
+
+	// Zoom with mouse wheel: adjust the camera distance to center
+	// Positive scroll usually means wheel up; negate to make wheel-up zoom in
+	if (std::abs(inputs.mouse.scroll) > 1e-6f) {
+		float zoom_sensitivity = 0.1f; // tweak to change zoom speed
+		float delta = -zoom_sensitivity * inputs.mouse.scroll;
+		camera_control.camera_model.manipulator_scale_distance_to_center(delta);
+		inputs.mouse.scroll = 0.0f; // consume scroll
+	}
 
 	camera_control.idle_frame();
 	

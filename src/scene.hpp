@@ -6,6 +6,7 @@
 #include "environment.hpp"
 #include "plane/plane.hpp"
 #include "terrain/terrain.hpp"
+#include "sky/skymanager.hpp"
 
 using cgp::mesh_drawable;
 
@@ -69,6 +70,8 @@ struct scene_structure : cgp::scene_inputs_generic {
 	mesh_drawable tree;
 
 	skybox_drawable skybox;
+
+	skymanager_structure sky_manager;
 
 	terrain_structure terrain_data;
 	cgp::mesh_drawable terrain_drawable;
