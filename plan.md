@@ -18,3 +18,9 @@ Steps:
 
 To do:
 - investigate aborted core error in plane.cpp:51
+
+
+What is done:
+- plane movement and physics
+- procedural generation of terrain (with perlin noise)
+- biome coloring of terrain (with perlin noise)

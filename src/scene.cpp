@@ -83,11 +83,14 @@ void scene_structure::initialize()
 
 
 	// Initialize terrain
-	terrain_data.N = 100;
-	terrain_data.length = 10.0f;
+	terrain_data.N = 2000;
+	terrain_data.length = 1000.0f;
 	mesh const terrain_mesh = terrain_data.create_mesh();
-	terrain_drawable.initialize_data_on_gpu(terrain_mesh);
-	terrain_drawable.material.color = { 0.6f,0.85f,0.5f };
+	// Load terrain shader that computes biome colors per-fragment (no lighting)
+	opengl_shader_structure terrain_shader;
+	terrain_shader.load(project::path + "shaders/mesh/mesh.vert.glsl", project::path + "shaders/terrain/terrain.frag.glsl");
+	terrain_drawable.initialize_data_on_gpu(terrain_mesh, terrain_shader);
+	terrain_drawable.material.color = { 0.6f,0.85f,0.5f }; // kept for compatibility but fragment shader ignores it
 	terrain_drawable.material.phong.specular = 0.0f; // non-specular terrain material
 
 	tree.initialize_data_on_gpu(mesh_load_file_obj(project::path + "assets/palm_tree/palm_tree.obj"));
