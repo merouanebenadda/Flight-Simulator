@@ -45,7 +45,7 @@ float terrain_structure::evaluate_height(float x, float y) const
         perlin_attenuation += mountain_heights[i] * exp(-d_center * d_center / 50.0f);
     }
 
-    z = land_level + 10.0f * z + 10.0f * perlin_attenuation * noise_perlin({ x,y }, 4, 0.5f, 2.0f);
+    z = land_level + 10.0f * z + 1.0f * perlin_attenuation * noise_perlin({ x,y }, 4, 0.5f, 2.0f);
     
     return z;
 }

@@ -59,31 +59,8 @@ void scene_structure::initialize()
 
 	gui.display_frame = true;
 
-	// Initialize skybox
-	image_structure image_skybox_template = image_load_file(project::path+"assets/skybox/skybox.png");
-
-	// Split the image into a grid of 4 x 3 sub-images
-	std::vector<image_structure> image_grid = image_split_grid(image_skybox_template, 4, 3);
-	std::cout << "Grid size: " << image_grid.size() << std::endl;
-
-	skybox.initialize_data_on_gpu();
-
-	int mapping[6] = { 1, 7, 10, 4, 5, 3 };
-	std::vector<image_structure> faces(6);
-	for (int i = 0; i < 6; ++i)
-		faces[i] = image_grid[mapping[i]];
-
-	// Some stuff to orient the skybox correctly 
-    faces[3] = faces[3].mirror_vertical();
-    faces[0] = faces[0].rotate_90_degrees_clockwise().mirror_vertical();
-    faces[1] = faces[1].rotate_90_degrees_clockwise().mirror_horizontal();
-	faces[2] = faces[2].mirror_horizontal();
-	faces[5] = faces[5].mirror_vertical();
-	skybox.texture.initialize_cubemap_on_gpu(faces[0], faces[1], faces[2], faces[3], faces[4], faces[5]);
-
 	// Initialize sky manager
 	sky_manager.initialize();
-
 
 	// Initialize terrain
 	terrain_data.N = 2000;
@@ -138,11 +115,7 @@ void scene_structure::display_frame()
 
 	// Draw all the shapes
 
-	// Must be called before drawing the other shapes and without writing in the Depth Buffer
-	glDepthMask(GL_FALSE); // Enable depth writing for opaque objects
-	draw(skybox, environment);
 	sky_manager.draw(environment);
-	glDepthMask(GL_TRUE); // Disable depth writing for transparent objects
 	
 	draw(terrain_drawable, environment);
 
@@ -161,6 +134,9 @@ void scene_structure::display_gui()
 {
 	ImGui::Checkbox("Frame", &gui.display_frame);
 	ImGui::Checkbox("Wireframe", &gui.display_wireframe);
+
+	ImGui::Checkbox("Enable day-night cycle", &sky_manager.day_night_cycle_enabled);
+	ImGui::SliderFloat("Time of day", &sky_manager.time_of_day, 0.0f, 24.0f);
 }
 
 

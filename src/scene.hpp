@@ -69,8 +69,6 @@ struct scene_structure : cgp::scene_inputs_generic {
 	// mesh_drawable terrain;
 	mesh_drawable tree;
 
-	skybox_drawable skybox;
-
 	skymanager_structure sky_manager;
 
 	terrain_structure terrain_data;

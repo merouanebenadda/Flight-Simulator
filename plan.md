@@ -24,3 +24,4 @@ What is done:
 - plane movement and physics
 - procedural generation of terrain (with perlin noise)
 - biome coloring of terrain (with perlin noise)
+- simple day/night cycle
