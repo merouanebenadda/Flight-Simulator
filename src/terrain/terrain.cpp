@@ -23,7 +23,7 @@ float terrain_structure::evaluate_height(float x, float y) const
     float z = exp(-d2 / 100.0f);
 
     if (d2 > 10000.0f) // Set a limit to the terrain height
-        return 0.0f;
+        return -5.0f;
 
     // Mountains generation
     float land_level = 1.0f;

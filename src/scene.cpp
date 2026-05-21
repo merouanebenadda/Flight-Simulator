@@ -73,9 +73,13 @@ void scene_structure::initialize()
 	terrain_drawable.material.color = { 0.6f,0.85f,0.5f }; // kept for compatibility but fragment shader ignores it
 	terrain_drawable.material.phong.specular = 0.0f; // non-specular terrain material
 
-	tree.initialize_data_on_gpu(mesh_load_file_obj(project::path + "assets/palm_tree/palm_tree.obj"));
-	tree.model.rotation = rotation_transform::from_axis_angle({ 1,0,0 }, Pi / 2.0f);
-	tree.texture.load_and_initialize_texture_2d_on_gpu(project::path + "assets/palm_tree/palm_tree.jpg", GL_REPEAT, GL_REPEAT);
+	// Initialize water
+	mesh water_mesh = mesh_primitive_grid({ -500.0f, -500.0f, 0.0f }, { 500.0f, -500.0f, 0.0f }, { 500.0f, 500.0f, 0.0f }, { -500.0f, 500.0f, 0.0f }, 10, 10);
+	opengl_shader_structure water_shader;
+	water_shader.load(project::path + "shaders/water/water.vert.glsl", project::path + "shaders/water/water.frag.glsl");
+	water.initialize_data_on_gpu(water_mesh, water_shader);
+	water.material.color = { 0.2f,0.4f,0.8f };
+	water.material.phong.specular = 0.5f;
 
 	// Initialize plane
 	plane_structure plane_data;
@@ -115,9 +119,23 @@ void scene_structure::display_frame()
 
 	// Draw all the shapes
 
-	sky_manager.draw(environment);
+	sky_manager.draw_sky(environment);
 	
 	draw(terrain_drawable, environment);
+
+	cgp::uniform_generic_structure extra;
+	extra.uniform_float["time"] = timer.t;
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthMask(GL_FALSE); // keep depth test, but don't write depth
+
+	draw(water, environment, 1, true, extra);
+
+	glDepthMask(GL_TRUE);
+	glDisable(GL_BLEND);
+
+	sky_manager.draw_clouds(environment);
 
 	draw(plane.drawable, environment);
 
@@ -158,6 +176,8 @@ void scene_structure::keyboard_event()
 }
 void scene_structure::idle_frame()
 {
+	environment.uniform_generic.uniform_float["time"] = timer.t;
+
 	// Update plane position
 	plane.update(inputs.time_interval, UpdateContext{ camera_control.camera_model.position(), &inputs });
 

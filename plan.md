@@ -17,11 +17,11 @@ Steps:
 3 - plane texture + enhance physics
 
 To do:
-- investigate aborted core error in plane.cpp:51
+- fix clouds rendering (depth issues)
 
-
-What is done:
+Done:
 - plane movement and physics
 - procedural generation of terrain (with perlin noise)
 - biome coloring of terrain (with perlin noise)
 - simple day/night cycle
+- clouds (billboard sprites)

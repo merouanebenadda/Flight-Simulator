@@ -25,7 +25,8 @@ void skymanager_structure::initialize()
 	faces[5] = faces[5].mirror_vertical();
 	skybox.texture.initialize_cubemap_on_gpu(faces[0], faces[1], faces[2], faces[3], faces[4], faces[5]);
 
-    // Initialize sun & moon
+    // Initialize clouds, sun & moon
+    clouds.initialize(100);
     sun.initialize(day_length);
     moon.initialize(day_length);
 }
@@ -50,11 +51,22 @@ void skymanager_structure::update(float dt, vec3 const& camera_position)
     moon.update(dt, camera_position);
 }
 
-void skymanager_structure::draw(cgp::environment_generic_structure const& environment)
+void skymanager_structure::draw_sky(cgp::environment_generic_structure const& environment)
 {
 	glDepthMask(GL_FALSE); // Disable depth writing
 	cgp::draw(skybox, environment);
     cgp::draw(sun.drawable, environment);
     cgp::draw(moon.drawable, environment);
 	glDepthMask(GL_TRUE); // Reenable depth writing
+}
+
+
+void skymanager_structure::draw_clouds(cgp::environment_generic_structure const& environment)
+{
+    glDisable(GL_DEPTH_TEST); 
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    clouds.draw(environment);
+    glDisable(GL_BLEND);
+    glEnable(GL_DEPTH_TEST);
 }

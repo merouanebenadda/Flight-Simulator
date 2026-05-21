@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include <cgp/cgp.hpp>
 
 using namespace cgp;
@@ -55,8 +57,11 @@ public:
     float radius = 0.5f;
     float height = 2.0f;
 
-    // Constructor
+    // Collision probes (relative positions to the plane's center, in the plane's local frame)
+    std::vector<vec3> collision_probes;
+    bool plane_crashed = false;
 
+    // Constructor
     Plane() {
         position = {0.0f, 0.0f, 50.0f};
         forward = {1.0f, 0.0f, 0.0f};
@@ -80,9 +85,18 @@ public:
         rudder_position = 0.0f;
 
         landing_gear_deployed = true;
+
+        // Define collision probes
+        collision_probes.push_back({0.0f, 0.0f, -radius}); // Bottom center
+        collision_probes.push_back({0.0f, length / 2.0f, 0.0f}); // Nose
+        collision_probes.push_back({0.0f, -length / 2.0f, 0.0f}); // Tail
+        collision_probes.push_back({radius, 0.0f, 0.0f}); // Right wing
+        collision_probes.push_back({-radius, 0.0f, 0.0f}); // Left wing
+        collision_probes.push_back({0.0f, -length/2.0f, 1.0f}); // Rudder
     };
 
 
 
     void update(float dt, const UpdateContext& context);
+    bool check_collision();
 };

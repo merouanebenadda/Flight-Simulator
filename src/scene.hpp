@@ -73,6 +73,7 @@ struct scene_structure : cgp::scene_inputs_generic {
 
 	terrain_structure terrain_data;
 	cgp::mesh_drawable terrain_drawable;
+	cgp::mesh_drawable water;
 
 	Plane plane;
 
